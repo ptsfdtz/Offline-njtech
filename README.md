@@ -1,11 +1,35 @@
-# URL-downloader
+# Offline-njtech
 
-[下载](https://github.com/ptsfdtz/Offline-njtech/releases/download/1.0.1/offline_njtech.zip)
+仅用于保存你已获授权离线使用的内容。每次输入一个视频 ID，脚本按原有顺序处理第一个分季，不会自动登录或续期。
 
-确保你的电脑有node.js环境，然后运行以下命令：
+## 开始使用
 
-```sh
-main.ps1
+1. 安装带内置 `fetch` 的 Node.js，建议 22 或更新版本。无需安装 npm 依赖或 curl。
+2. 在 `main.ps1` 同级目录，将 `config.example.json` 复制为 `config.json`。已有配置请保留。
+3. 用文本编辑器打开 `config.json`，将 `online_token` 的空字符串换成你现有的手动授权值，保存为 UTF-8。只填写值，不包含 `online_token=` 前缀。请勿提交或分享配置文件。
+4. 在项目目录打开 PowerShell，运行以下命令。按提示输入 ID，例如 `12345`。不要输入整个网址。
+
+```powershell
+.\main.ps1
 ```
-然后输入视频ID即可下载。
+
+也可以运行 `node ./src/index.js`。两个入口都从本项目目录读取配置和保存文件。
+
+## 保存与重试
+
+- 文件按列表顺序命名，例如 `media/video-12345/001.mp4`。只保留常见媒体扩展名，其余使用 `.bin`。程序不会使用服务端提供的目录作为本地路径，也不会读取、修改或删除旧版的 `urls.txt`。
+- 已有同名文件会跳过，不检查已有内容。如果列表顺序变了或需要重新保存，请先将原文件移到别处。
+- 每个文件先写入独立的 `.part` 临时文件。成功收完非空响应后，若服务端提供了 `Content-Length`，还会核对长度。最后通过硬链接生成正式文件，以免覆盖同名文件。请将项目放在支持硬链接的本地文件系统上，例如 NTFS。
+- 配置无效、列表为空、传输中断或写入失败时，命令会报告错误并以非零状态退出。已完成的文件保留，可修正问题后重新运行。正常出错会清理本次写入的临时文件，强制结束进程可能留下 `.part`。
+- 如遇授权失效或登录页，请检查配置和内容权限。程序不跟随重定向，不解析播放列表，也不将授权值附加到文件请求中。
+
+## 离线测试
+
+```powershell
+node --test test/offline.test.js
+```
+
+测试使用独立临时目录、本地模拟响应和少量测试字节，不读取你的配置或访问课程服务。
+
+[旧版 1.0.1 下载包](https://github.com/ptsfdtz/Offline-njtech/releases/download/1.0.1/offline_njtech.zip) 保留供参考，上述文件处理方式适用于当前源码。
 
